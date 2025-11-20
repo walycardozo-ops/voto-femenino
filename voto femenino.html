@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard Voto Femenino - Misiones</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Fuente Google -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+
+    header {
+      padding: 16px 24px;
+      background: #020617;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    header .subtitle {
+      font-size: 0.875rem;
+      color: #9ca3af;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: calc(100vh - 60px);
+    }
+
+    aside {
+      border-right: 1px solid #1f2937;
+      padding: 16px;
+      background: #020617;
+    }
+
+    main {
+      padding: 16px 20px 32px;
+      overflow: auto;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .filters-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 0.5rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.875rem;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 6px 10px;
+      margin-top: 12px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: transparent;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: #6366f1;
+      color: #c7d2fe;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 1rem;
+      padding: 12px 14px;
+      border: 1px solid #1f2937;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.6);
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .section-subtitle {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 260px !important;
+    }
+
+    .ranking-list {
+      max-height: 260px;
+      overflow-y: auto;
+      margin-top: 4px;
+    }
+
+    .ranking-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 4px 0;
+      border-bottom: 1px solid #111827;
+    }
+
+    .ranking-item:last-child {
+      border-bottom: none;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #111827;
+      color: #c7d2fe;
+    }
+
+    .grid-one {
+      margin-bottom: 20px;
+    }
+
+    .conclusions {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: #d1d5db;
+    }
+
+    .conclusions ul {
+      padding-left: 1.1rem;
+      margin: 0.2rem 0 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #111827;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: none;
+        border-bottom: 1px solid #1f2937;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .filters-group {
+        width: 48%;
+      }
+
+      .btn-ghost {
+        width: auto;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-two {
+        grid-template-columns: 1fr;
+      }
+
+      canvas {
+        height: 220px !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .filters-group {
+        width: 100%;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Voto femenino en Misiones</h1>
+      <div class="subtitle">
+        Participación por sexo, municipio y grupo etario · Fuente: Junta Electoral de Misiones
+      </div>
+    </div>
+    <div class="pill">
+      Última elección:
+      <span id="pillYear">2025</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar filtros -->
+    <aside>
+      <div class="filters-group">
+        <label for="filtroAnio">Año de elección</label>
+        <select id="filtroAnio">
+          <option value="todos">Todos</option>
+          <option value="2023">2023</option>
+          <option value="2025" selected>2025</option>
+        </select>
+      </div>
+      <div class="filters-group">
+        <label for="filtroTipo">Tipo de elección</label>
+        <select id="filtroTipo">
+          <option value="todas">Todas</option>
+          <option value="Provincial">Provincial</option>
+          <option value="Legislativa" selected>Legislativa</option>
+        </select>
+      </div>
+      <div class="filters-group">
+        <label for="filtroMunicipio">Municipio</label>
+        <select id="filtroMunicipio">
+          <option value="todos">Todos</option>
+          <option value="Posadas">Posadas</option>
+          <option value="Oberá">Oberá</option>
+          <option value="Eldorado">Eldorado</option>
+        </select>
+      </div>
+      <div class="filters-group">
+        <label for="filtroAmbito">Ámbito</label>
+        <select id="filtroAmbito">
+          <option value="todos">Todos</option>
+          <option value="Urbano">Urbano</option>
+          <option value="Rural">Rural</option>
+        </select>
+      </div>
+
+      <button class="btn-ghost" id="btnReset">Limpiar filtros</button>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main>
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="card-title">Participación femenina</div>
+          <div class="kpi-value" id="kpiFem">– %</div>
+          <div class="kpi-sub" id="kpiFemDetalle">Mujeres que votaron</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Participación masculina</div>
+          <div class="kpi-value" id="kpiMasc">– %</div>
+          <div class="kpi-sub" id="kpiMascDetalle">Varones que votaron</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Brecha F - M</div>
+          <div class="kpi-value" id="kpiBrecha">– pp</div>
+          <div class="kpi-sub">Diferencia en puntos porcentuales</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Total mujeres habilitadas</div>
+          <div class="kpi-value" id="kpiHabilitadas">–</div>
+          <div class="kpi-sub">En el ámbito / filtros seleccionados</div>
+        </div>
+      </section>
+
+      <!-- Mapa / ranking -->
+      <section class="grid-two">
+        <div class="card">
+          <div class="section-title">Participación femenina por municipio</div>
+          <div class="section-subtitle">
+            (En este panel podrías integrar un mapa real con Leaflet + GeoJSON de Misiones.
+            Aquí lo mostramos como gráfico de barras por simplicidad.)
+          </div>
+          <canvas id="chartMunicipios"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Ranking de municipios</div>
+          <div class="section-subtitle">
+            Ordenados por % de participación femenina.
+          </div>
+          <div class="ranking-list" id="rankingList"></div>
+        </div>
+      </section>
+
+      <!-- Evolución histórica -->
+      <section class="grid-one">
+        <div class="card">
+          <div class="section-title">Evolución histórica de la participación</div>
+          <div class="section-subtitle">
+            Comparación de participación femenina y masculina en las últimas elecciones.
+          </div>
+          <canvas id="chartEvolucion"></canvas>
+        </div>
+      </section>
+
+      <!-- Grupo etario -->
+      <section class="grid-one">
+        <div class="card">
+          <div class="section-title">Participación femenina por grupo etario</div>
+          <div class="section-subtitle">
+            Distribución de participación según rango de edad (datos de ejemplo).
+          </div>
+          <canvas id="chartEtario"></canvas>
+        </div>
+      </section>
+
+      <!-- Conclusiones -->
+      <section class="grid-one">
+        <div class="card">
+          <div class="section-title">Conclusiones y notas</div>
+          <div class="conclusions" id="conclusionesTexto">
+            <p>
+              Este panel se puede redactar de forma manual o semi-automática. Algunas ideas:
+            </p>
+            <ul>
+              <li>Destacar el municipio con mayor participación femenina.</li>
+              <li>Señalar dónde se observa la mayor brecha entre mujeres y varones.</li>
+              <li>Comentar la evolución histórica: ¿sube o baja la participación femenina?</li>
+              <li>Analizar si las más jóvenes (16–25) participan más o menos que otros grupos.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ==========================
+    // 1) Datos de ejemplo
+    // ==========================
+    // En la práctica, esto lo cargarías con fetch("datos.json").then(r => r.json())
+    const registros = [
+      // anio, tipo_eleccion, municipio, ambito, sexo, habilitadas, votaron
+      { anio: 2023, tipo_eleccion: "Provincial", municipio: "Posadas", ambito: "Urbano", sexo: "F", habilitadas: 60000, votaron: 45000 },
+      { anio: 2023, tipo_eleccion: "Provincial", municipio: "Posadas", ambito: "Urbano", sexo: "M", habilitadas: 55000, votaron: 38500 },
+
+      { anio: 2023, tipo_eleccion: "Provincial", municipio: "Oberá", ambito: "Urbano", sexo: "F", habilitadas: 20000, votaron: 15200 },
+      { anio: 2023, tipo_eleccion: "Provincial", municipio: "Oberá", ambito: "Urbano", sexo: "M", habilitadas: 19000, votaron: 13000 },
+
+      { anio: 2023, tipo_eleccion: "Provincial", municipio: "Eldorado", ambito: "Rural", sexo: "F", habilitadas: 15000, votaron: 10000 },
+      { anio: 2023, tipo_eleccion: "Provincial", municipio: "Eldorado", ambito: "Rural", sexo: "M", habilitadas: 15000, votaron: 9000 },
+
+      { anio: 2025, tipo_eleccion: "Legislativa", municipio: "Posadas", ambito: "Urbano", sexo: "F", habilitadas: 62000, votaron: 50000 },
+      { anio: 2025, tipo_eleccion: "Legislativa", municipio: "Posadas", ambito: "Urbano", sexo: "M", habilitadas: 57000, votaron: 41000 },
+
+      { anio: 2025, tipo_eleccion: "Legislativa", municipio: "Oberá", ambito: "Urbano", sexo: "F", habilitadas: 21000, votaron: 15800 },
+      { anio: 2025, tipo_eleccion: "Legislativa", municipio: "Oberá", ambito: "Urbano", sexo: "M", habilitadas: 19500, votaron: 13800 },
+
+      { anio: 2025, tipo_eleccion: "Legislativa", municipio: "Eldorado", ambito: "Rural", sexo: "F", habilitadas: 15500, votaron: 11200 },
+      { anio: 2025, tipo_eleccion: "Legislativa", municipio: "Eldorado", ambito: "Rural", sexo: "M", habilitadas: 15200, votaron: 9500 }
+    ];
+
+    // Datos etarios de ejemplo (solo para el gráfico de barras)
+    const datosEtariosFemeninos = [
+      { rango_edad: "16-25", participacion: 0.68 },
+      { rango_edad: "26-40", participacion: 0.74 },
+      { rango_edad: "41-60", participacion: 0.71 },
+      { rango_edad: "60+",   participacion: 0.65 }
+    ];
+
+    // ==========================
+    // 2) Utilidades
+    // ==========================
+    function filtrarRegistros() {
+      const anioSel = document.getElementById("filtroAnio").value;
+      const tipoSel = document.getElementById("filtroTipo").value;
+      const municipioSel = document.getElementById("filtroMunicipio").value;
+      const ambitoSel = document.getElementById("filtroAmbito").value;
+
+      return registros.filter(r => {
+        if (anioSel !== "todos" && r.anio !== Number(anioSel)) return false;
+        if (tipoSel !== "todas" && r.tipo_eleccion !== tipoSel) return false;
+        if (municipioSel !== "todos" && r.municipio !== municipioSel) return false;
+        if (ambitoSel !== "todos" && r.ambito !== ambitoSel) return false;
+        return true;
+      });
+    }
+
+    function agruparPorMunicipio(regsFiltrados) {
+      const porMunicipio = {};
+      regsFiltrados.forEach(r => {
+        const key = r.municipio;
+        if (!porMunicipio[key]) {
+          porMunicipio[key] = {
+            municipio: r.municipio,
+            habilF: 0, votoF: 0,
+            habilM: 0, votoM: 0
+          };
+        }
+        if (r.sexo === "F") {
+          porMunicipio[key].habilF += r.habilitadas;
+          porMunicipio[key].votoF += r.votaron;
+        } else {
+          porMunicipio[key].habilM += r.habilitadas;
+          porMunicipio[key].votoM += r.votaron;
+        }
+      });
+      return Object.values(porMunicipio);
+    }
+
+    function calcularKpis(regsFiltrados) {
+      let habilF = 0, votoF = 0, habilM = 0, votoM = 0;
+      regsFiltrados.forEach(r => {
+        if (r.sexo === "F") {
+          habilF += r.habilitadas;
+          votoF += r.votaron;
+        } else {
+          habilM += r.habilitadas;
+          votoM += r.votaron;
+        }
+      });
+
+      const partF = habilF ? (votoF / habilF) : 0;
+      const partM = habilM ? (votoM / habilM) : 0;
+      const brecha = (partF - partM) * 100;
+
+      return {
+        habilF,
+        votoF,
+        habilM,
+        votoM,
+        partF,
+        partM,
+        brecha
+      };
+    }
+
+    function formatearPorcentaje(num) {
+      return (num * 100).toFixed(1) + "%";
+    }
+
+    function formatearEntero(num) {
+      return num.toLocaleString("es-AR");
+    }
+
+    // ==========================
+    // 3) Crear gráficos Chart.js
+    // ==========================
+    let chartMunicipios, chartEvolucion, chartEtario;
+
+    function crearChartMunicipios(datosMunicipio) {
+      const ctx = document.getElementById("chartMunicipios").getContext("2d");
+
+      const labels = datosMunicipio.map(d => d.municipio);
+      const valoresF = datosMunicipio.map(d => d.habilF ? (d.votoF / d.habilF) * 100 : 0);
+      const valoresM = datosMunicipio.map(d => d.habilM ? (d.votoM / d.habilM) * 100 : 0);
+
+      if (chartMunicipios) chartMunicipios.destroy();
+
+      chartMunicipios = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Femenino (%)",
+              data: valoresF,
+              borderWidth: 1
+            },
+            {
+              label: "Masculino (%)",
+              data: valoresM,
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: { color: "#e5e7eb" }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ctx.dataset.label + ": " + ctx.parsed.y.toFixed(1) + "%";
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#9ca3af" },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: "#9ca3af",
+                callback: v => v + "%"
+              },
+              grid: { color: "#1f2937" },
+              beginAtZero: true,
+              max: 100
+            }
+          }
+        }
+      });
+    }
+
+    function crearChartEvolucion() {
+      const ctx = document.getElementById("chartEvolucion").getContext("2d");
+
+      // Agrupación simple por año (todos los registros)
+      const porAnio = {};
+      registros.forEach(r => {
+        const key = r.anio;
+        if (!porAnio[key]) porAnio[key] = { habilF: 0, votoF: 0, habilM: 0, votoM: 0 };
+
+        if (r.sexo === "F") {
+          porAnio[key].habilF += r.habilitadas;
+          porAnio[key].votoF += r.votaron;
+        } else {
+          porAnio[key].habilM += r.habilitadas;
+          porAnio[key].votoM += r.votaron;
+        }
+      });
+
+      const labels = Object.keys(porAnio).sort();
+      const datosF = labels.map(a => {
+        const d = porAnio[a];
+        return d.habilF ? (d.votoF / d.habilF) * 100 : 0;
+      });
+      const datosM = labels.map(a => {
+        const d = porAnio[a];
+        return d.habilM ? (d.votoM / d.habilM) * 100 : 0;
+      });
+
+      chartEvolucion = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Femenino (%)",
+              data: datosF,
+              borderWidth: 2,
+              tension: 0.3
+            },
+            {
+              label: "Masculino (%)",
+              data: datosM,
+              borderWidth: 2,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: { color: "#e5e7eb" }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#9ca3af" },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: "#9ca3af",
+                callback: v => v + "%"
+              },
+              grid: { color: "#1f2937" },
+              beginAtZero: true,
+              max: 100
+            }
+          }
+        }
+      });
+    }
+
+    function crearChartEtario() {
+      const ctx = document.getElementById("chartEtario").getContext("2d");
+
+      const labels = datosEtariosFemeninos.map(d => d.rango_edad);
+      const valores = datosEtariosFemeninos.map(d => d.participacion * 100);
+
+      chartEtario = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Participación femenina (%)",
+              data: valores,
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#9ca3af" },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: "#9ca3af",
+                callback: v => v + "%"
+              },
+              grid: { color: "#1f2937" },
+              beginAtZero: true,
+              max: 100
+            }
+          }
+        }
+      });
+    }
+
+    // ==========================
+    // 4) Ranking y KPIs en el DOM
+    // ==========================
+    function actualizarRanking(datosMunicipio) {
+      const cont = document.getElementById("rankingList");
+      cont.innerHTML = "";
+
+      const ranking = [...datosMunicipio].map(d => {
+        const partF = d.habilF ? (d.votoF / d.habilF) * 100 : 0;
+        const partM = d.habilM ? (d.votoM / d.habilM) * 100 : 0;
+        const brecha = partF - partM;
+        return { ...d, partF, partM, brecha };
+      }).sort((a, b) => b.partF - a.partF);
+
+      ranking.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "ranking-item";
+        div.innerHTML = `
+          <span>${idx + 1}. ${item.municipio}</span>
+          <span>${item.partF.toFixed(1)}%</span>
+        `;
+        cont.appendChild(div);
+      });
+    }
+
+    function actualizarKpis(kpis) {
+      document.getElementById("kpiFem").textContent = formatearPorcentaje(kpis.partF);
+      document.getElementById("kpiMasc").textContent = formatearPorcentaje(kpis.partM);
+      document.getElementById("kpiBrecha").textContent = kpis.brecha.toFixed(1) + " pp";
+      document.getElementById("kpiHabilitadas").textContent = formatearEntero(kpis.habilF);
+      document.getElementById("kpiFemDetalle").textContent =
+        `${formatearEntero(kpis.votoF)} mujeres que votaron`;
+      document.getElementById("kpiMascDetalle").textContent =
+        `${formatearEntero(kpis.votoM)} varones que votaron`;
+    }
+
+    function actualizarPillYear() {
+      const anioSel = document.getElementById("filtroAnio").value;
+      const pill = document.getElementById("pillYear");
+      pill.textContent = anioSel === "todos" ? "2023–2025" : anioSel;
+    }
+
+    // ==========================
+    // 5) Redibujar dashboard
+    // ==========================
+    function refrescarDashboard() {
+      const filtrados = filtrarRegistros();
+      const datosMunicipio = agruparPorMunicipio(filtrados);
+      const kpis = calcularKpis(filtrados);
+
+      actualizarKpis(kpis);
+      actualizarRanking(datosMunicipio);
+      crearChartMunicipios(datosMunicipio);
+      actualizarPillYear();
+    }
+
+    // ==========================
+    // 6) Inicialización
+    // ==========================
+    window.addEventListener("DOMContentLoaded", () => {
+      crearChartEvolucion();
+      crearChartEtario();
+      refrescarDashboard();
+
+      document.getElementById("filtroAnio").addEventListener("change", refrescarDashboard);
+      document.getElementById("filtroTipo").addEventListener("change", refrescarDashboard);
+      document.getElementById("filtroMunicipio").addEventListener("change", refrescarDashboard);
+      document.getElementById("filtroAmbito").addEventListener("change", refrescarDashboard);
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        document.getElementById("filtroAnio").value = "todos";
+        document.getElementById("filtroTipo").value = "todas";
+        document.getElementById("filtroMunicipio").value = "todos";
+        document.getElementById("filtroAmbito").value = "todos";
+        refrescarDashboard();
+      });
+    });
+  </script>
+</body>
+</html>
